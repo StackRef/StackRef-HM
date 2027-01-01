@@ -33,10 +33,12 @@ def process_get_method(event):
 
     # Check if requester's grant permits either:
     #   - Able to read all Organizations (platform_read)
-    #   - Is a User in the Organization
+    #   - Is a User in the requested Organization. An Organization must be requested here:
+    #     without one the query below is unfiltered, and a User with no Organization claim
+    #     would otherwise match on None == None.
     authorized = (
         'platform_read' in grants,
-        get_organization_uuid(event) == organization_uuid
+        bool(organization_uuid) and get_organization_uuid(event) == organization_uuid
     )
     if not any(authorized):
         return return_error(401, "Not authorized")
